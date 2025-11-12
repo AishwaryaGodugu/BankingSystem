@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Bank Web UI — Demo</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --accent: #2563eb; 
+      --accent-2: #06b6d4; 
+      --success: #16a34a;
+      --danger: #dc2626;
+      --shadow: 0 6px 18px rgba(20,24,40,0.06);
+      --radius: 12px;
+      --gap: 14px;
+      --max-width: 920px;
+    }
+
+    html,body{
+      height:100%;
+      margin:0;
+      background: linear-gradient(180deg, #eef2ff 0%, var(--bg) 100%);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color:#0f172a;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    .page {
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+      box-sizing:border-box;
+    }
+
+    .wrap {
+      width:100%;
+      max-width: var(--max-width);
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap: 28px;
+      align-items:start;
+    }
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:20px;
+    }
+
+    .brand {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:10px;
+    }
+    .logo {
+      width:52px; height:52px; border-radius:10px;
+      background: linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex; align-items:center; justify-content:center;
+      color:white; font-weight:700; font-size:20px;
+      box-shadow: 0 6px 20px rgba(37,99,235,0.18);
+    }
+    h1 { margin:0; font-size:18px; }
+    p.lead { margin:6px 0 16px; color:var(--muted); font-size:13px }
+
+    .card-row { display:flex; gap:12px; margin-bottom:16px; align-items:center; }
+    .small {
+      background:#f8fafc; border-radius:8px; padding:8px 10px; color:var(--muted); font-size:13px;
+      border: 1px solid rgba(15,23,42,0.04);
+    }
+
+    label { display:block; font-size:13px; color:#0f172a; margin-bottom:6px; font-weight:600; }
+    input[type="text"], input[type="password"], input[type="number"]{
+      width:100%;
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid rgba(15,23,42,0.07);
+      box-sizing:border-box;
+      background: #fbfdff;
+      outline: none;
+      font-size:14px;
+      transition: box-shadow .12s, border-color .12s;
+    }
+    input:focus { box-shadow: 0 6px 18px rgba(37,99,235,0.08); border-color: rgba(37,99,235,0.35); }
+
+    .btn {
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 14px;
+      border-radius:10px;
+      cursor:pointer;
+      border:none;
+      font-weight:600;
+      font-size:14px;
+    }
+    .btn-primary { background: linear-gradient(90deg,var(--accent), #3b82f6); color:white; box-shadow: 0 8px 30px rgba(37,99,235,0.12); }
+    .btn-ghost { background:transparent; color:var(--accent); border:1px solid rgba(37,99,235,0.12); }
+    .btn-danger { background:var(--danger); color:white; }
+
+    .controls { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
+    .muted { color:var(--muted); font-size:13px; }
+
+    /* Right column: register / login card */
+    .side {
+      display:flex; flex-direction:column; gap:14px;
+    }
+
+    .card {
+      background:var(--card);
+      border-radius:12px;
+      padding:18px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title { font-weight:700; margin-bottom:8px; font-size:15px; }
+    .tiny { font-size:12px; color:var(--muted); }
+
+    pre.tx {
+      background:#0b1220;
+      color:#e6eef8;
+      padding:12px;
+      border-radius:8px;
+      font-size:13px;
+      max-height:220px; overflow:auto;
+      margin:0;
+    }
+
+    /* Responsive */
+    @media (max-width:980px){
+      .wrap { grid-template-columns: 1fr; max-width:640px; }
+    }
+
+    footer { margin-top:12px; font-size:12px; color:var(--muted); text-align:center; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="wrap">
+
+      <!-- LEFT: Account view & actions -->
+      <div class="panel">
+        <div class="brand">
+          <div class="logo">BNK</div>
+          <div>
+            <h1>SimpleBank</h1>
+            <p class="lead">A lightweight demo banking UI. Use the panel on the right to sign up or log in.</p>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:12px; margin-bottom:12px;">
+          <div class="small">Local demo</div>
+          <div class="small">No real money</div>
+        </div>
+
+        <div style="display:flex; gap:18px; align-items:center; margin-bottom:14px;">
+          <div style="flex:1">
+            <div class="tiny">Account</div>
+            <div id="accBadge" class="small" style="font-weight:700; font-size:14px;">— not signed in —</div>
+          </div>
+          <div style="width:160px; text-align:right;">
+            <div class="tiny">Balance</div>
+            <div id="balBadge" style="font-weight:700; font-size:16px;">₹ 0.00</div>
+          </div>
+        </div>
+
+        <div class="card-row">
+          <div style="flex:1">
+            <label for="amount">Amount</label>
+            <input id="amount" type="number" placeholder="e.g. 500">
+          </div>
+          <div style="width:140px; display:flex; flex-direction:column; justify-content:flex-end;">
+            <button id="btnDeposit" class="btn btn-primary" style="width:100%;">Deposit</button>
+            <button id="btnWithdraw" class="btn btn-ghost" style="width:100%; margin-top:8px;">Withdraw</button>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <label for="toAcc">Transfer to (Account No)</label>
+          <input id="toAcc" type="text" placeholder="ACXXXXXXXX">
+          <div class="controls">
+            <button id="btnTransfer" class="btn btn-primary">Transfer</button>
+            <button id="btnReload" class="btn btn-ghost">Reload</button>
+            <div style="flex:1"></div>
+            <button id="btnLogout" class="btn" style="background:#fff;border:1px solid rgba(15,23,42,0.06);">Logout</button>
+          </div>
+        </div>
+
+        <div style="margin-top:18px;">
+          <div class="section-title">Transactions</div>
+          <pre id="txList" class="tx">No transactions yet.</pre>
+        </div>
+
+        <footer>Built with Java Swing + tiny embedded HTTP server • Demo only</footer>
+      </div>
+
+      <!-- RIGHT: Register & Login -->
+      <div class="side">
+        <div class="card">
+          <div class="section-title">Register</div>
+          <div class="tiny">Create a new account</div>
+          <div style="margin-top:10px;">
+            <label for="regName">Full name</label>
+            <input id="regName" type="text" placeholder="Your full name">
+            <label for="regPass" style="margin-top:8px;">Password</label>
+            <input id="regPass" type="password" placeholder="Choose a password">
+            <label for="regInit" style="margin-top:8px;">Initial deposit</label>
+            <input id="regInit" type="number" placeholder="0">
+            <div style="display:flex; gap:10px; margin-top:12px;">
+              <button id="btnRegister" class="btn btn-primary">Create account</button>
+              <button id="btnCopy" class="btn btn-ghost" title="Copy last account">Copy acc#</button>
+            </div>
+            <div id="regResult" class="tiny" style="margin-top:8px; color:var(--muted)"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Login</div>
+          <div class="tiny">Use account number and password</div>
+          <div style="margin-top:10px;">
+            <label for="loginAcc">Account number</label>
+            <input id="loginAcc" type="text" placeholder="ACXXXXXXXX">
+            <label for="loginPass" style="margin-top:8px;">Password</label>
+            <input id="loginPass" type="password" placeholder="Your password">
+            <div style="display:flex; gap:10px; margin-top:12px;">
+              <button id="btnLogin" class="btn btn-primary">Login</button>
+              <button id="btnDemo" class="btn" style="background:#fff;border:1px solid rgba(15,23,42,0.06)"> login</button>
+            </div>
+            <div id="loginResult" class="tiny" style="margin-top:8px; color:var(--muted)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* --- API base --- */
+const apiBase = location.origin + '/api';
+let currentAcc = null;
+let lastCreatedAcc = null;
+
+/* helper to show messages */
+function show(id, text){ document.getElementById(id).innerText = text; }
+
+/* Register */
+document.getElementById('btnRegister').onclick = async () => {
+  const name = document.getElementById('regName').value.trim();
+  const pass = document.getElementById('regPass').value;
+  const init = parseFloat(document.getElementById('regInit').value) || 0;
+  if (!name || !pass) { show('regResult','Name and password required'); return; }
+  show('regResult','Creating account...');
+  try {
+    const res = await fetch(apiBase + '/register', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name, password: pass, initialDeposit: init})
+    });
+    const j = await res.json();
+    if (res.ok) {
+      lastCreatedAcc = j.accountNumber;
+      show('regResult','Created — account: ' + j.accountNumber + ' (copied to clipboard)');
+      try { await navigator.clipboard.writeText(j.accountNumber); } catch(e){ /* ignore */ }
+    } else {
+      show('regResult','Error: ' + (j.error || JSON.stringify(j)));
+    }
+  } catch (err) { show('regResult','Network error'); console.error(err); }
+};
+
+/* Copy last created */
+document.getElementById('btnCopy').onclick = async () => {
+  if (!lastCreatedAcc) { show('regResult','No account to copy'); return; }
+  try { await navigator.clipboard.writeText(lastCreatedAcc); show('regResult','Copied ' + lastCreatedAcc); } catch(e){ show('regResult','Copy failed'); }
+};
+
+/* Login */
+document.getElementById('btnLogin').onclick = async () => {
+  const acc = document.getElementById('loginAcc').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if (!acc || !pass) { show('loginResult','Account and password required'); return; }
+  show('loginResult','Signing in...');
+  try {
+    const res = await fetch(apiBase + '/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({accountNumber: acc, password: pass})
+    });
+    const j = await res.json();
+    if (res.ok) {
+      currentAcc = j.accountNumber;
+      show('loginResult','Signed in as ' + (j.owner || j.accountNumber));
+      signedInUI();
+      await loadAccount();
+    } else {
+      show('loginResult','Error: ' + (j.error || JSON.stringify(j)));
+    }
+  } catch (err) { show('loginResult','Network error'); console.error(err); }
+};
+
+/* Demo login: if any account exists, use it (helpful if you created using Swing) */
+document.getElementById('btnDemo').onclick = async () => {
+  // attempt to find a non-empty account by trying a small heuristic:
+  const maybe = lastCreatedAcc || document.getElementById('loginAcc').value.trim();
+  if (maybe) { document.getElementById('loginAcc').value = maybe; show('loginResult','Using ' + maybe); return; }
+  show('loginResult','Please create an account first');
+};
+
+/* Signed-in UI enabling/disabling */
+function signedInUI(){
+  const acc = currentAcc || '—';
+  document.getElementById('accBadge').innerText = acc;
+  if (!currentAcc) {
+    document.getElementById('balBadge').innerText = '₹ 0.00';
+    return;
+  }
+}
+
+/* Load account info & transactions */
+async function loadAccount(){
+  if (!currentAcc) return;
+  try {
+    const balRes = await fetch(apiBase + '/accounts/' + currentAcc + '/balance');
+    const bal = await balRes.json();
+    document.getElementById('balBadge').innerText = '₹ ' + (bal.balance !== undefined ? bal.balance.toFixed(2) : '0.00');
+    const txRes = await fetch(apiBase + '/accounts/' + currentAcc + '/transactions');
+    const txs = await txRes.json();
+    const txText = (txs.transactions || txs).join('\n') || 'No transactions';
+    document.getElementById('txList').innerText = txText;
+  } catch (e){ console.error(e); show('loginResult','Load failed'); }
+}
+
+/* Deposit / Withdraw / Transfer / Reload / Logout */
+document.getElementById('btnDeposit').onclick = async () => {
+  if (!currentAcc) { show('loginResult','Log in first'); return; }
+  const amt = parseFloat(document.getElementById('amount').value);
+  if (!amt || amt <= 0) { show('loginResult','Enter a positive amount'); return; }
+  try {
+    await fetch(apiBase + '/accounts/' + currentAcc + '/deposit', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({amount: amt})
+    });
+    await loadAccount();
+    show('loginResult','Deposit successful');
+  } catch (e){ show('loginResult','Action failed'); }
+};
+
+document.getElementById('btnWithdraw').onclick = async () => {
+  if (!currentAcc) { show('loginResult','Log in first'); return; }
+  const amt = parseFloat(document.getElementById('amount').value);
+  if (!amt || amt <= 0) { show('loginResult','Enter a positive amount'); return; }
+  try {
+    const res = await fetch(apiBase + '/accounts/' + currentAcc + '/withdraw', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({amount: amt})
+    });
+    const j = await res.json();
+    if (!res.ok) show('loginResult','Error: ' + (j.error || JSON.stringify(j)));
+    else { await loadAccount(); show('loginResult','Withdrawal successful'); }
+  } catch (e){ show('loginResult','Action failed'); }
+};
+
+document.getElementById('btnTransfer').onclick = async () => {
+  if (!currentAcc) { show('loginResult','Log in first'); return; }
+  const amt = parseFloat(document.getElementById('amount').value);
+  const to = document.getElementById('toAcc').value.trim();
+  if (!to) { show('loginResult','Enter destination account'); return; }
+  if (!amt || amt <= 0) { show('loginResult','Enter a positive amount'); return; }
+  try {
+    const res = await fetch(apiBase + '/accounts/' + currentAcc + '/transfer', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({to, amount: amt})
+    });
+    const j = await res.json();
+    if (!res.ok) show('loginResult','Error: ' + (j.error || JSON.stringify(j)));
+    else { await loadAccount(); show('loginResult','Transfer successful'); }
+  } catch (e){ show('loginResult','Action failed'); }
+};
+
+document.getElementById('btnReload').onclick = loadAccount;
+
+document.getElementById('btnLogout').onclick = () => {
+  currentAcc = null;
+  show('loginResult','Logged out');
+  document.getElementById('accBadge').innerText = '— not signed in —';
+  document.getElementById('balBadge').innerText = '₹ 0.00';
+  document.getElementById('txList').innerText = 'No transactions yet.';
+};
+</script>
+</body>
+</html>
